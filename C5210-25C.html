@@ -470,6 +470,96 @@
             .split-chk { border: none; padding: 1px 4px; background: transparent !important; }
             input, select, textarea { border: none; border-bottom: 1px solid #333; padding: 2px 4px; font-size: 11px; }
         }
+
+        /* CPDAS 表格樣式 */
+        .cpdas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 13.5px;
+            background: #fff;
+        }
+        .cpdas-table th, .cpdas-table td {
+            border: 1px solid #cbd5e0;
+            padding: 8px 6px;
+            vertical-align: middle;
+        }
+        .cpdas-table th {
+            background: #edf2f7;
+            color: #1a365d;
+            font-weight: 700;
+            text-align: center;
+        }
+        .cpdas-phase-row td {
+            background: #ebf8ff;
+            color: #1e3a5f;
+            font-weight: 700;
+            padding: 6px 10px;
+        }
+        .cpdas-radio-cell {
+            text-align: center;
+            width: 44px;
+            white-space: nowrap;
+        }
+        .cpdas-radio-cell input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2b6cb0;
+            cursor: pointer;
+            margin: 0;
+        }
+        .cpdas-sub-opt {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 6px;
+            font-size: 13px;
+            background: #f7fafc;
+            border: 1px solid #cbd5e0;
+            padding: 2px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .cpdas-sub-opt input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #2b6cb0;
+            margin: 0;
+        }
+        .cpdas-sig-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        @media (max-width: 600px) {
+            .cpdas-sig-grid { grid-template-columns: 1fr; }
+        }
+        .cpdas-sig-box {
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #f8fafc;
+        }
+        .mini-canvas-wrap {
+            width: 100%;
+            height: 100px;
+            border: 1.5px dashed #3182ce;
+            border-radius: 6px;
+            background: #fff;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .cpdas-footnote {
+            font-size: 12px;
+            color: #4a5568;
+            line-height: 1.55;
+            margin-top: 10px;
+            background: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
     </style>
 </head>
 <body>
@@ -3660,6 +3750,52 @@
         "highlighted": false
       }
     ]
+  },
+  "cpdas": {
+    "enabled": true,
+    "title": "合格人員職責執行表格 (CPDAS)",
+    "rev": "27/9/2012",
+    "contractNo": "Station Improvement Project (SIP) at KWH",
+    "contractor": "",
+    "phases": [
+      {
+        "phase": "開工前",
+        "items": [
+          { "no": "1.", "text": "已呈交檢查申請表格及工作許可證(#)", "defaultVal": "" },
+          { "no": "2.", "text": "已有批核的施工方案", "defaultVal": "" },
+          { "no": "3.", "text": "已用中文向工人講解施工方案及施工前因應已評估風險所需安全措施的安排", "defaultVal": "" },
+          { "no": "4.", "text": "已向值日站長(車站)/調車場主管(車廠)報告工作詳情，工作隊，工作地點和時段及獲批准開工", "defaultVal": "" },
+          { "no": "5.", "text": "批准工人開工前，已提供及確保所有安全設備及措施齊備", "defaultVal": "" },
+          { "no": "6.", "text": "於檢查以上項目 1-5 後，已通知當值工務督察開始施工", "defaultVal": "" }
+        ]
+      },
+      {
+        "phase": "施工期間",
+        "items": [
+          { "no": "7.", "text": "施工時發現的不安全/不當行為及/或與施工方案/圖則/規格的偏差已修正", "defaultVal": "" },
+          { "no": "8.", "text": "於當值工務督察巡查時發現的不當行為/偏差事項已修正", "defaultVal": "" },
+          { "no": "9.", "text": "完工後的清掃及安全檢查已完成", "defaultVal": "" }
+        ]
+      },
+      {
+        "phase": "完工後",
+        "items": [
+          { "no": "10.", "text": "已邀請值日站長(車站)/調車場主管(車廠)共同視察工地", "defaultVal": "" },
+          { "no": "11.", "text": "為即時跟進不當行為/偏差事項，已作出特別安排", "defaultVal": "" },
+          {
+            "no": "12.",
+            "text": "已通知當值工務督察完工",
+            "defaultVal": "",
+            "notifyMethods": ["於現場通知", "用電話通知"]
+          }
+        ]
+      }
+    ],
+    "footnotes": [
+      "(#) 因應工作需要的工作許可證例如: 工作許可證(電氣)/(機械)/(熱作)/ 鑽探/連接工程許可證",
+      "(*) 如於完工前離開工地，工務督察須於簽署後記錄離開時間。",
+      "c.c.: (Contractor 承辦商) Project Manager 項目經理 / Engineer 工程師"
+    ]
   }
 };
 
@@ -3680,7 +3816,13 @@
     function loadConfig() {
         try {
             const saved = localStorage.getItem('safety_form_config_v8');
-            if (saved) return JSON.parse(saved);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (!parsed.cpdas) {
+                    parsed.cpdas = JSON.parse(JSON.stringify(defaultConfig.cpdas));
+                }
+                return parsed;
+            }
         } catch(e) { console.error(e); }
         return JSON.parse(JSON.stringify(defaultConfig));
     }
@@ -3926,7 +4068,7 @@
         // 5. 現場電子簽名區與 PDF 匯出
         html += `
         <details class="card" open>
-            <summary>5. 現場簽名與匯出 PDF <span id="sigCountTag" class="count-tag"></span></summary>
+            <summary>5. 現場電子簽名 <span id="sigCountTag" class="count-tag"></span></summary>
             <div class="card-body">
                 <div class="no-print">
                     <div class="form-group">
@@ -3963,11 +4105,114 @@
 
                 <div id="sigList" style="margin-top:14px;"></div>
 
-                <div class="btn-row no-print" style="margin-top:20px;">
-                    <button type="button" class="action-btn" onclick="preparePrint()">🖨️ 儲存為 PDF / 列印報告</button>
-                </div>
+
             </div>
         </details>
+        `;
+
+
+        // 6. 合格人員職責執行表格 (CPDAS)
+        if (appConfig.cpdas && appConfig.cpdas.enabled !== false) {
+            let itemIdx = 0;
+            html += `
+            <details class="card" open>
+                <summary>6. ${appConfig.cpdas.title} <span style="font-size:12px;color:#718096;font-weight:600;">(${appConfig.cpdas.rev || '27/9/2012'})</span></summary>
+                <div class="card-body">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="lbl">合約編號及名稱</label>
+                            <input type="text" id="cpdas-contractNo" value="${appConfig.cpdas.contractNo || ''}" placeholder="輸入合約編號及名稱">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="lbl">承辦商</label>
+                            <input type="text" id="cpdas-contractor" value="${appConfig.cpdas.contractor || ''}" placeholder="輸入承辦商名稱">
+                        </div>
+                    </div>
+
+                    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                        <button type="button" class="mini-btn" onclick="batchSetCpdas('Y')">⚡ 全部設為 Y (是)</button>
+                        <button type="button" class="mini-btn" onclick="batchSetCpdas('NA')">全部設為 NA</button>
+                        <button type="button" class="mini-btn" onclick="batchSetCpdas('')">清除全部選項</button>
+                    </div>
+
+                    <table class="cpdas-table">
+                        <thead>
+                            <tr>
+                                <th style="width:42px;">項次</th>
+                                <th style="text-align:left;">檢查項目<br><span style="font-weight:400;font-size:12px;">(結果: Y = 是 / N = 否 / NA = 不適用)</span></th>
+                                <th class="cpdas-radio-cell">Y</th>
+                                <th class="cpdas-radio-cell">N</th>
+                                <th class="cpdas-radio-cell">NA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${appConfig.cpdas.phases.map((ph, pIdx) => `
+                                <tr class="cpdas-phase-row">
+                                    <td colspan="5">${ph.phase}</td>
+                                </tr>
+                                ${ph.items.map((it, iIdx) => {
+                                    itemIdx++;
+                                    const radioName = 'cpdas_q_' + pIdx + '_' + iIdx;
+                                    const subMethods = (it.notifyMethods && it.notifyMethods.length > 0)
+                                        ? `<div style="margin-top:4px;">（${it.notifyMethods.map(m => `<label class="cpdas-sub-opt"><input type="checkbox"> ${m}</label>`).join(' ')}）</div>`
+                                        : '';
+                                    return `
+                                    <tr>
+                                        <td style="text-align:center;font-weight:700;">${it.no || (itemIdx + '.')}</td>
+                                        <td>${it.text}${subMethods}</td>
+                                        <td class="cpdas-radio-cell"><input type="radio" name="${radioName}" value="Y" ${it.defaultVal === 'Y' ? 'checked' : ''}></td>
+                                        <td class="cpdas-radio-cell"><input type="radio" name="${radioName}" value="N" ${it.defaultVal === 'N' ? 'checked' : ''}></td>
+                                        <td class="cpdas-radio-cell"><input type="radio" name="${radioName}" value="NA" ${it.defaultVal === 'NA' ? 'checked' : ''}></td>
+                                    </tr>
+                                    `;
+                                }).join('')}
+                            `).join('')}
+                        </tbody>
+                    </table>
+
+                    <div class="form-group" style="margin-top:12px;">
+                        <label class="lbl">備註（* 如項目的檢查結果為 "N"，合格人員需先修正及在此記錄詳情方可繼續）：</label>
+                        <textarea id="cpdas-remarks" rows="2" placeholder="如有檢查結果為 N 或需特別備註，請在此填寫詳情..."></textarea>
+                    </div>
+
+                    <div class="cpdas-sig-grid">
+                        <div class="cpdas-sig-box">
+                            <label class="lbl">合格人員姓名及簽署</label>
+                            <input type="text" id="cpdas-cp-name" placeholder="輸入合格人員 (CP) 姓名">
+                            <div class="mini-canvas-wrap">
+                                <canvas id="cpdasCpCanvas"></canvas>
+                            </div>
+                            <div style="margin-top:6px;text-align:right;" class="no-print">
+                                <button type="button" class="mini-btn" onclick="clearMiniCanvas('cpdasCpCanvas')">清除重簽</button>
+                            </div>
+                        </div>
+                        <div class="cpdas-sig-box">
+                            <label class="lbl">工務督察姓名及簽署 (*)</label>
+                            <input type="text" id="cpdas-iow-name" placeholder="輸入工務督察姓名">
+                            <div class="mini-canvas-wrap">
+                                <canvas id="cpdasIowCanvas"></canvas>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;">
+                                <input type="text" id="cpdas-iow-leave" placeholder="(*) 完工前離開時間 (如適用)" style="padding:5px 8px;font-size:12.5px;">
+                                <button type="button" class="mini-btn no-print" onclick="clearMiniCanvas('cpdasIowCanvas')">清除</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cpdas-footnote">
+                        ${(appConfig.cpdas.footnotes || []).map(fn => `<div>${fn}</div>`).join('')}
+                    </div>
+                </div>
+            </details>
+            `;
+        }
+
+
+        // 頁尾匯出 PDF / 列印按鈕區
+        html += `
+        <div class="no-print" style="margin-top: 16px; margin-bottom: 12px;">
+            <button type="button" class="action-btn" style="width: 100%; padding: 15px 16px; font-size: 16px; box-shadow: 0 3px 10px rgba(43,108,176,0.25);" onclick="preparePrint()">🖨️ 儲存為 PDF / 列印報告</button>
+        </div>
         `;
 
         container.innerHTML = html;
@@ -3980,6 +4225,10 @@
         // 初始化人員晶片
         ['assessors', 'crewNoTrans', 'crewTrans', 'others'].forEach(key => renderRosterGroup(key));
         renderQuickSigners();
+
+        // 初始化 CPDAS 簽名畫布
+        initMiniCanvas('cpdasCpCanvas');
+        initMiniCanvas('cpdasIowCanvas');
     }
 
     function renderRosterSection(key, labelText) {
@@ -4400,6 +4649,56 @@
         </details>
         `;
 
+
+        // 第 6 部分：合格人員職責執行表格 (CPDAS) 編輯器
+        if (appConfig.cpdas) {
+            html += `
+            <details class="card" open>
+                <summary>📋 第 6 部分：合格人員職責執行表格 (CPDAS) 編輯</summary>
+                <div class="card-body">
+                    <div class="form-group" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+                            <input type="checkbox" ${appConfig.cpdas.enabled !== false ? 'checked' : ''} onchange="appConfig.cpdas.enabled = this.checked">
+                            啟用 CPDAS 表格區塊
+                        </label>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="lbl">預設合約編號及名稱</label>
+                            <input type="text" value="${appConfig.cpdas.contractNo || ''}" onchange="appConfig.cpdas.contractNo = this.value">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="lbl">預設承辦商</label>
+                            <input type="text" value="${appConfig.cpdas.contractor || ''}" onchange="appConfig.cpdas.contractor = this.value">
+                        </div>
+                    </div>
+                    ${appConfig.cpdas.phases.map((ph, pIdx) => `
+                        <div class="section4-editor-group">
+                            <div class="section4-editor-title">
+                                <b>階段：${ph.phase}</b>
+                                <span>共 ${ph.items.length} 項</span>
+                            </div>
+                            ${ph.items.map((it, iIdx) => `
+                                <div class="edit-item-row section4-edit-row">
+                                    <input type="text" value="${it.no || ''}" style="width:52px;flex:none;text-align:center;" onchange="appConfig.cpdas.phases[${pIdx}].items[${iIdx}].no = this.value">
+                                    <input type="text" value="${it.text}" onchange="appConfig.cpdas.phases[${pIdx}].items[${iIdx}].text = this.value">
+                                    <select style="width:auto;padding:5px 8px;font-size:12px;" onchange="appConfig.cpdas.phases[${pIdx}].items[${iIdx}].defaultVal = this.value">
+                                        <option value="" ${!it.defaultVal ? 'selected' : ''}>預設空白</option>
+                                        <option value="Y" ${it.defaultVal === 'Y' ? 'selected' : ''}>預設 Y</option>
+                                        <option value="N" ${it.defaultVal === 'N' ? 'selected' : ''}>預設 N</option>
+                                        <option value="NA" ${it.defaultVal === 'NA' ? 'selected' : ''}>預設 NA</option>
+                                    </select>
+                                    <button type="button" class="btn-del-sm" onclick="appConfig.cpdas.phases[${pIdx}].items.splice(${iIdx},1); renderApp();">刪除</button>
+                                </div>
+                            `).join('')}
+                            <button type="button" class="mini-btn section4-add-btn" onclick="appConfig.cpdas.phases[${pIdx}].items.push({no:'', text:'新檢查項目', defaultVal:''}); renderApp();">＋ 新增「${ph.phase}」檢查項目</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </details>
+            `;
+        }
+
         container.innerHTML = html;
     }
 
@@ -4440,6 +4739,60 @@
         document.getElementById('bulk-workers-input').value = '';
         showToast(`⚡ 成功批次匯入 ${count} 名工友！`);
         renderApp();
+    }
+
+
+    // CPDAS 批次勾選與簽名畫布輔助
+    function batchSetCpdas(val) {
+        document.querySelectorAll('.cpdas-table input[type="radio"]').forEach(r => {
+            if (val === '') {
+                r.checked = false;
+            } else if (r.value === val) {
+                r.checked = true;
+            }
+        });
+        showToast(val ? `⚡ 已將所有 CPDAS 項目設為 ${val}` : '🔄 已清除所有 CPDAS 選項');
+    }
+
+    function initMiniCanvas(canvasId) {
+        const c = document.getElementById(canvasId);
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        const rect = c.parentElement.getBoundingClientRect();
+        c.width = rect.width || 300;
+        c.height = rect.height || 100;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#000';
+        let drawing = false;
+
+        c.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            c.setPointerCapture(e.pointerId);
+            drawing = true;
+            const r = c.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+        });
+        c.addEventListener('pointermove', (e) => {
+            if (!drawing) return;
+            e.preventDefault();
+            const r = c.getBoundingClientRect();
+            ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+            ctx.stroke();
+        });
+        c.addEventListener('pointerup', (e) => {
+            drawing = false;
+            c.releasePointerCapture(e.pointerId);
+        });
+    }
+
+    function clearMiniCanvas(canvasId) {
+        const c = document.getElementById(canvasId);
+        if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
     }
 
     // 初始化應用
